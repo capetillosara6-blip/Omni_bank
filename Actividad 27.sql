@@ -1,4 +1,3 @@
-Actividad 27
 DO $$ BEGIN
  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='omnibank_app') THEN
    CREATE ROLE omnibank_app NOLOGIN NOBYPASSRLS;

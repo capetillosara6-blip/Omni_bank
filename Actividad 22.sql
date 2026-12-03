@@ -1,34 +1,16 @@
-Actividad 22-CREATE OR REPLACE FUNCTION core.fn_customer_gross(p_customer_id UUID)
-RETURNS NUMERIC
-LANGUAGE plpgsql
-STABLE
-AS $$
-DECLARE
-    total NUMERIC;
+CREATE OR REPLACE FUNCTION core.fn_customer_gross(p_customer_id uuid)
+RETURNS numeric LANGUAGE plpgsql STABLE AS $$
+DECLARE v_total numeric;
 BEGIN
-    SELECT COALESCE(SUM(t.amount), 0)
-    INTO total
-    FROM core.accounts a
-    JOIN core.transactions t ON a.account_id = t.account_id
-    WHERE a.customer_id = p_customer_id;
-
-    RETURN total;
-END;
-$$;
-
-
--- Probar con John y Humberto
-SELECT core.fn_customer_gross(customer_id)
-FROM core.customers
-WHERE first_name IN ('John', 'Humberto');
-
-
--- Comprobar con una consulta directa
-SELECT
-    c.first_name,
-    COALESCE(SUM(t.amount), 0) AS volumen
-FROM core.customers c
-LEFT JOIN core.accounts a ON c.customer_id = a.customer_id
-LEFT JOIN core.transactions t ON a.account_id = t.account_id
-WHERE c.first_name IN ('John', 'Humberto')
-GROUP BY c.customer_id, c.first_name;
+ SELECT COALESCE(SUM(t.amount),0) INTO v_total
+ FROM core.accounts a LEFT JOIN core.transactions t USING (account_id)
+ WHERE a.customer_id=p_customer_id;
+ RETURN v_total;
+END; $$;
+SELECT core.fn_customer_gross('11111111-1111-1111-1111-111111111111');
+SELECT c.email,core.fn_customer_gross(c.customer_id) AS function_volume,
+       COALESCE(SUM(t.amount),0) AS direct_volume
+FROM core.customers c LEFT JOIN core.accounts a USING (customer_id)
+LEFT JOIN core.transactions t USING (account_id)
+WHERE c.email IN ('john.doe@email.com','hlopez@email.com')
+GROUP BY c.customer_id,c.email ORDER BY c.email;

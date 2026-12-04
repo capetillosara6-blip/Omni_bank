@@ -1,4 +1,3 @@
-Tarea 26
 ANALYZE audit.universal_cdc_ledger;
 ANALYZE core.transactions;
 SELECT event_id,record_id,recorded_at,payload->>'new_balance' AS new_balance

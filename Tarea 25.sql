@@ -1,42 +1,17 @@
-Tarea 25--- 1. ÍNDICE PARCIAL DE RETIROS
-CREATE INDEX idx_withdrawals
-ON core.transactions (customer_id)
-WHERE tx_type = 'WITHDRAWAL' AND amount >= 50;
-
--- Consultar retiros de John
-SELECT *
-FROM core.transactions
-WHERE customer_id = 'John'
-  AND tx_type = 'WITHDRAWAL'
-  AND amount >= 50;
-
--- Plan de ejecución
+CREATE INDEX IF NOT EXISTS idx_tx_withdrawal_50
+ON core.transactions(account_id,tx_timestamp DESC)
+WHERE tx_type='WITHDRAWAL' AND amount>=50;
+CREATE INDEX IF NOT EXISTS idx_accounts_active_customer
+ON core.accounts(customer_id) WHERE is_active;
+SELECT transaction_id,amount FROM core.transactions
+WHERE tx_type='WITHDRAWAL' AND amount>=50
+  AND account_id='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+SELECT account_number FROM core.accounts
+WHERE customer_id='11111111-1111-1111-1111-111111111111' AND is_active;
 EXPLAIN (ANALYZE, BUFFERS)
-SELECT *
-FROM core.transactions
-WHERE customer_id = 'John'
-  AND tx_type = 'WITHDRAWAL'
-  AND amount >= 50;
-
-
--- 2. ÍNDICE PARCIAL DE CUENTAS ACTIVAS
-CREATE INDEX idx_active_accounts
-ON core.accounts (customer_id, account_id)
-WHERE is_active = true;
-
--- Consultar ACCT-1001
-SELECT *
-FROM core.accounts
-WHERE account_id = 'ACCT-1001'
-  AND is_active = true;
-
--- Plan de ejecución
+SELECT transaction_id,amount FROM core.transactions
+WHERE tx_type='WITHDRAWAL' AND amount>=50
+  AND account_id='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 EXPLAIN (ANALYZE, BUFFERS)
-SELECT *
-FROM core.accounts
-WHERE account_id = 'ACCT-1001'
-  AND is_active = true;
-
--- 3. ACTUALIZAR ESTADÍSTICAS
-ANALYZE core.transactions;
-ANALYZE core.accounts;
+SELECT account_number FROM core.accounts
+WHERE customer_id='11111111-1111-1111-1111-111111111111' AND is_active;

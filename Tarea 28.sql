@@ -1,4 +1,4 @@
-Tarea 28
+CREATE MATERIALIZED VIEW IF NOT EXISTS analytics.mv_customer_flow AS
 WITH account_counts AS (
  SELECT customer_id,COUNT(DISTINCT account_id) AS account_count FROM core.accounts GROUP BY customer_id
 ), customer_flow AS (

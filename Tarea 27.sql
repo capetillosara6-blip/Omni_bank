@@ -1,4 +1,3 @@
-Tarea 27
 GRANT UPDATE (balance,updated_at) ON core.accounts TO omnibank_app;
 CREATE POLICY account_owner_update ON core.accounts FOR UPDATE TO omnibank_app
 USING (customer_id=NULLIF(current_setting('omnibank.customer_id',true),'')::uuid AND is_active)
